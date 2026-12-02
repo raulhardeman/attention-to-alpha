@@ -1,0 +1,36 @@
+# Baseline parameters of the strategy, all in one place. If you try a
+# different setting, note it in logs/variants.csv so the results stay honest.
+
+sample:
+  attention_start: "2015-07-01"   # first day of the Wikimedia Pageviews API
+  design_end: "2020-12-31"
+  validation_end: "2022-12-31"
+  holdout_end: "2026-11-30"
+
+universe:
+  min_price: 5.0
+  min_history_months: 12
+
+signals:
+  momentum_lookback: 12           # months t-12 to t-1
+  momentum_skip: 1                # month t is skipped
+  momentum_max_missing: 1
+  attention_window: 12            # months used for the AA baseline
+  attention_drop_last_days: 2     # last calendar days left out of month t
+
+portfolio:
+  n_holdings: 20
+  hype_quantile: 0.80             # AA in the top fifth means hyped
+  candidate_quantile: 0.80        # top fifth on momentum
+  keep_quantile: 0.70             # holdings stay while in the top 30 percent
+  no_trade_band: 0.005            # skip trades below 0.5 percentage points
+
+overlay:
+  target_volatility: 0.15
+  robustness_targets: [0.10, 0.20]
+
+wikimedia:
+  project: "en.wikipedia"
+  agent: "user"                   # human traffic only, no bots
+  # Wikimedia asks every client to identify itself. Put your own email here.
+  user_agent: "attention-to-alpha project (your-email@example.com)"
