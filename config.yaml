@@ -33,4 +33,4 @@ wikimedia:
   project: "en.wikipedia"
   agent: "user"                   # human traffic only, no bots
   # Wikimedia asks every client to identify itself. Put your own email here.
-  user_agent: "attention-to-alpha project (your-email@example.com)"
+  user_agent: "attention-to-alpha project (raulhardeman@gmail.com)"
