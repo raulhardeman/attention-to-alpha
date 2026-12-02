@@ -10,7 +10,9 @@ separated by a vertical bar, for example `Facebook|Meta Platforms`. The views of
 all titles are added up.
 """
 
+import re
 import time
+from difflib import SequenceMatcher
 from urllib.parse import quote
 
 import pandas as pd
@@ -22,7 +24,40 @@ from src.config import MAPPING_FILE, PAGEVIEWS_DIR, load_config
 PAGEVIEWS_URL = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
                  "{project}/all-access/{agent}/{article}/daily/{start}/{end}")
 SEARCH_URL = "https://en.wikipedia.org/w/api.php"
-MAPPING_COLUMNS = ["ticker", "company_name", "article", "valid_from", "valid_to", "checked", "note"]
+MAPPING_COLUMNS = ["ticker", "company_name", "article", "match", "valid_from", "valid_to", "checked", "note"]
+
+LEGAL_WORDS = re.compile(
+    r"\b(inc|incorporated|corp|corporation|co|company|ltd|limited|plc|holdings?|group|"
+    r"the|class [a-z]|n\.?v|s\.?a|lp|llc|international)\b\.?")
+
+
+def _clean(name: str) -> str:
+    name = re.sub(r"\(.*?\)", " ", name.lower())
+    name = LEGAL_WORDS.sub(" ", name.replace("&", " and "))
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", name).split())
+
+
+def match_label(company_name: str, article: str) -> str:
+    """Says whether a suggested article clearly matches the company name.
+
+    "good" means the cleaned names are almost the same or one contains the other.
+    Everything else is marked "check" and deserves a look by hand.
+    """
+    if not company_name or not article:
+        return "check"
+    # A title such as "Target (shooting)" or "Ball (disambiguation)" is rarely the company.
+    qualifier = re.search(r"\((.*?)\)", article.lower())
+    if qualifier and not re.search(r"company|corporation|firm|business|brand|retailer|bank", qualifier.group(1)):
+        return "check"
+    a, b = _clean(company_name), _clean(article)
+    if not a or not b:
+        return "check"
+    shorter = min(a, b, key=len)
+    if a == b or (len(shorter) >= 6 and (a in b or b in a)):
+        return "good"
+    if SequenceMatcher(None, a, b).ratio() >= 0.85:
+        return "good"
+    return "check"
 
 
 def _session(user_agent: str) -> requests.Session:
@@ -55,8 +90,15 @@ def suggest_mapping(tickers: list[str]) -> pd.DataFrame:
     else:
         mapping = pd.DataFrame(columns=MAPPING_COLUMNS)
 
+    def save(rows):
+        table = pd.concat([mapping, pd.DataFrame(rows, columns=MAPPING_COLUMNS)], ignore_index=True)
+        table.sort_values("ticker").to_csv(MAPPING_FILE, index=False)
+        return table
+
+    todo = sorted(set(tickers) - set(mapping["ticker"]))
+    print(f"Looking up {len(todo)} tickers, this takes a while")
     new_rows = []
-    for ticker in sorted(set(tickers) - set(mapping["ticker"])):
+    for i, ticker in enumerate(todo, start=1):
         try:
             name = yf.Ticker(ticker).info.get("longName", "")
         except Exception:
@@ -69,13 +111,18 @@ def suggest_mapping(tickers: list[str]) -> pd.DataFrame:
             if result and result[1]:
                 article = result[1][0]
         new_rows.append({"ticker": ticker, "company_name": name, "article": article,
+                         "match": match_label(name, article),
                          "valid_from": "", "valid_to": "", "checked": "no",
                          "note": "" if name else "no company name found, fill in by hand"})
-        time.sleep(0.2)
+        if i % 50 == 0:
+            save(new_rows)  # progress is kept if the run is interrupted
+            print(f"{i} of {len(todo)} done")
+        time.sleep(0.3)
 
-    mapping = pd.concat([mapping, pd.DataFrame(new_rows, columns=MAPPING_COLUMNS)], ignore_index=True)
-    mapping.sort_values("ticker").to_csv(MAPPING_FILE, index=False)
-    print(f"Added {len(new_rows)} suggestions. Check them by hand in {MAPPING_FILE.name}")
+    mapping = save(new_rows)
+    good = sum(r["match"] == "good" for r in new_rows)
+    print(f"Added {len(new_rows)} suggestions, {good} look like a clear match. "
+          f"Check them in {MAPPING_FILE.name}")
     return mapping
 
 

@@ -74,8 +74,9 @@ def main() -> None:
         download_universe_prices()
     elif step == "mapping":
         from src.data_attention import suggest_mapping
-        members = pd.read_csv(DATA_PROCESSED / "members_monthly.csv")
-        suggest_mapping(members["ticker"].unique().tolist())
+        from src.data_prices import load_prices
+        # Only stocks with price data can ever be traded, so only those need an article.
+        suggest_mapping(load_prices().columns.tolist())
     elif step == "attention":
         from src.data_attention import download_attention
         download_attention()

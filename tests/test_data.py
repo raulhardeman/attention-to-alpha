@@ -55,3 +55,16 @@ def test_monthly_members_applies_aliases_but_keeps_member_id():
     members = monthly_members(changes, "2020-01-31", "2020-01-31", {"ANTM": "ELV"})
     row = members[members["member_id"] == "ANTM"].iloc[0]
     assert row["ticker"] == "ELV"
+
+
+def test_match_label_accepts_clear_matches_and_flags_doubtful_ones():
+    from src.data_attention import match_label
+    assert match_label("Apple Inc.", "Apple Inc.") == "good"
+    assert match_label("The Coca-Cola Company", "The Coca-Cola Company") == "good"
+    assert match_label("Alphabet Inc.", "Alphabet Inc.") == "good"
+    assert match_label("Johnson & Johnson", "Johnson & Johnson") == "good"
+    assert match_label("Ball Corporation", "Ball (disambiguation)") == "check"
+    assert match_label("Target Corporation", "") == "check"
+    from src.data_attention import match_label as m
+    assert m("Target Corporation", "Target (shooting)") == "check"
+    assert m("Amazon.com, Inc.", "Amazon (company)") == "good"
