@@ -68,7 +68,8 @@ def download_prices(tickers: list[str], start: str = "2013-01-01", batch_size: i
 
 def download_universe_prices() -> pd.DataFrame:
     members = pd.read_csv(DATA_PROCESSED / "members_monthly.csv")
-    return download_prices(members["ticker"].unique().tolist())
+    tickers = members["ticker"].dropna().unique().tolist()
+    return download_prices([t for t in tickers if t])
 
 
 def load_prices() -> pd.DataFrame:

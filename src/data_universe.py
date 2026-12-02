@@ -18,11 +18,13 @@ def load_aliases(path=ALIASES_FILE) -> dict[str, str]:
     """Old tickers of companies that still exist under a new ticker.
 
     Yahoo Finance stores the full price history under the new ticker, so an old
-    ticker such as ANTM (Anthem) is looked up as ELV (Elevance Health).
+    ticker such as ANTM (Anthem) is looked up as ELV (Elevance Health). An empty new
+    ticker means the company is gone and its old ticker now belongs to another
+    security, so no prices should be downloaded for it.
     """
     if not path.exists():
         return {}
-    table = pd.read_csv(path, dtype=str)
+    table = pd.read_csv(path, dtype=str).fillna("")
     return dict(zip(table["old_ticker"].str.strip(), table["new_ticker"].str.strip()))
 
 
@@ -30,7 +32,7 @@ def price_ticker(member_id: str, aliases: dict[str, str] | None = None) -> str:
     """Converts a member identifier to the ticker Yahoo Finance expects."""
     ticker = REUSED_SUFFIX.sub("", member_id.strip())
     ticker = (aliases or {}).get(ticker, ticker)
-    return ticker.replace(".", "-")  # BRK.B becomes BRK-B
+    return ticker.replace(".", "-")  # an empty result means: no usable ticker  # BRK.B becomes BRK-B
 
 
 def load_member_changes(path=MEMBERS_FILE) -> pd.DataFrame:

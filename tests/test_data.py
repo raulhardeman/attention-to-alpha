@@ -68,3 +68,35 @@ def test_match_label_accepts_clear_matches_and_flags_doubtful_ones():
     from src.data_attention import match_label as m
     assert m("Target Corporation", "Target (shooting)") == "check"
     assert m("Amazon.com, Inc.", "Amazon (company)") == "good"
+
+
+class FakeSession:
+    """Answers like the Wikipedia API does for an article with two redirects."""
+    def __init__(self, payload):
+        self.payload = payload
+
+    def get(self, url, params=None, timeout=None):
+        class Response:
+            status_code = 200
+            def __init__(self, payload): self._payload = payload
+            def raise_for_status(self): pass
+            def json(self): return self._payload
+        return Response(self.payload)
+
+
+def test_article_titles_collects_the_article_and_its_redirects():
+    from src.data_attention import article_titles
+    payload = {"query": {"pages": [{"title": "Meta Platforms",
+                                    "redirects": [{"title": "Facebook, Inc."}, {"title": "Meta Platforms, Inc."}]}]}}
+    titles = article_titles(FakeSession(payload), "Meta Platforms, Inc.")
+    assert titles == ["Meta Platforms", "Facebook, Inc.", "Meta Platforms, Inc."]
+
+
+def test_article_titles_keeps_the_title_when_the_article_is_missing():
+    from src.data_attention import article_titles
+    payload = {"query": {"pages": [{"title": "Does Not Exist", "missing": True}]}}
+    assert article_titles(FakeSession(payload), "Does Not Exist") == ["Does Not Exist"]
+
+
+def test_empty_alias_means_no_usable_ticker():
+    assert price_ticker("EMC", {"EMC": ""}) == ""

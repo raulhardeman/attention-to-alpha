@@ -19,6 +19,8 @@ def coverage_report() -> pd.DataFrame:
     with_views = {f.stem for f in PAGEVIEWS_DIR.glob("*.csv")}
     with_prices = set(prices.columns)
 
+    # A member without a usable ticker still counts as a member, just without prices.
+    members["ticker"] = members["ticker"].fillna("gone:" + members["member_id"])
     members["year"] = members["month_end"].dt.year
     rows = []
     for year, group in members.groupby("year"):

@@ -141,6 +141,27 @@ def fetch_pageviews(session: requests.Session, article: str, start: str, end: st
     return views.reindex(full_range, fill_value=0).astype(float)
 
 
+def article_titles(session: requests.Session, title: str) -> list[str]:
+    """Every title under which people reach one Wikipedia article.
+
+    Page views are counted per title. Someone who types "Facebook, Inc." lands on
+    the article "Meta Platforms", but the visit is counted under the old title.
+    The same happens when an article is renamed: views before the rename stay with
+    the old title. So the article itself and all titles that redirect to it are
+    collected, and their views are added up later.
+    """
+    data = _get_json(session, SEARCH_URL, {
+        "action": "query", "titles": title, "redirects": 1, "prop": "redirects",
+        "rdlimit": "max", "rdnamespace": 0, "format": "json", "formatversion": 2})
+    if not data or not data.get("query", {}).get("pages"):
+        return [title]
+    page = data["query"]["pages"][0]
+    if page.get("missing"):
+        return [title]
+    titles = [page["title"]] + [r["title"] for r in page.get("redirects", [])]
+    return list(dict.fromkeys(titles + [title]))  # keep order, drop duplicates
+
+
 def download_attention(end: str | None = None) -> None:
     """Downloads page views for every checked article and stores one file per ticker."""
     cfg = load_config()
@@ -153,22 +174,28 @@ def download_attention(end: str | None = None) -> None:
     checked = mapping[mapping["checked"].str.lower() == "yes"]
     print(f"{len(checked)} of {len(mapping)} tickers have a checked article")
 
-    for row in checked.itertuples():
+    for n, row in enumerate(checked.itertuples(), start=1):
         out = PAGEVIEWS_DIR / f"{row.ticker}.csv"
         if out.exists():
             continue  # already downloaded, delete the file to refresh it
-        series = [fetch_pageviews(session, title.strip(), start, end, wiki["project"], wiki["agent"])
-                  for title in row.article.split("|") if title.strip()]
+        titles = []
+        for given in row.article.split("|"):
+            if given.strip():
+                titles.extend(article_titles(session, given.strip()))
+        titles = list(dict.fromkeys(titles))
+        series = [fetch_pageviews(session, t, start, end, wiki["project"], wiki["agent"]) for t in titles]
         series = [s for s in series if not s.empty]
         if not series:
             print(f"No page views found for {row.ticker} ({row.article})")
             continue
-        total = pd.concat(series, axis=1).sum(axis=1, min_count=1)
+        total = pd.concat(series, axis=1).fillna(0).sum(axis=1)
         frame = total.rename("views").to_frame()
         frame.index.name = "date"
+        frame["titles_used"] = len(series)
         frame["downloaded_on"] = pd.Timestamp.today().strftime("%Y-%m-%d")
         frame.to_csv(out)
-        time.sleep(0.1)
+        if n % 25 == 0:
+            print(f"{n} of {len(checked)} tickers done")
 
 
 def load_pageviews() -> pd.DataFrame:

@@ -1,30 +1,49 @@
 old_ticker,new_ticker,note
 ABC,COR,AmerisourceBergen renamed Cencora in 2023
 ADS,BFH,Alliance Data renamed Bread Financial in 2022
+ANSS,,"Ansys no longer trades; the ticker now belongs to another security, so no prices are used"
 ANTM,ELV,Anthem renamed Elevance Health in 2022
+APC,,"Anadarko Petroleum no longer trades; the ticker now belongs to another security, so no prices are used"
 ARNC,HWM,Arconic Inc renamed Howmet Aerospace in 2020
+BBT,TFC,BB&T merged with SunTrust and became Truist Financial in 2019
+BEAM,,"Beam Inc no longer trades; the ticker now belongs to another security, so no prices are used"
 BHGE,BKR,Baker Hughes a GE company renamed Baker Hughes in 2019
+BK,BNY,Bank of New York Mellon changed ticker in 2026
 BLL,BALL,Ball Corporation changed ticker in 2022
+CAM,,"Cameron International no longer trades; the ticker now belongs to another security, so no prices are used"
 CHK,EXE,Chesapeake Energy renamed Expand Energy in 2024
 COG,CTRA,Cabot Oil and Gas renamed Coterra Energy in 2021
+CSRA,,"CSRA Inc no longer trades; the ticker now belongs to another security, so no prices are used"
 CTL,LUMN,CenturyLink renamed Lumen Technologies in 2020
 DWDP,DD,DowDuPont renamed DuPont in 2019
+EMC,,"EMC Corporation no longer trades; the ticker now belongs to another security, so no prices are used"
+FB,META,"Facebook renamed Meta Platforms in 2021, FB is now used by another security"
 FBHS,FBIN,Fortune Brands changed ticker in 2022
+FI,FISV,Fiserv moved to Nasdaq as FISV in 2025
 FLT,CPAY,Fleetcor renamed Corpay in 2024
 GPS,GAP,Gap Inc changed ticker in 2024
 HCP,DOC,HCP renamed Healthpeak (PEAK) in 2019 and changed ticker to DOC in 2024
 HFC,DINO,HollyFrontier became HF Sinclair in 2022
 HRS,LHX,Harris became L3Harris in 2019
+INFO,,"IHS Markit no longer trades; the ticker now belongs to another security, so no prices are used"
 JEC,J,Jacobs changed ticker in 2019
 KORS,CPRI,Michael Kors renamed Capri Holdings in 2019
+LB,BBWI,L Brands renamed Bath & Body Works in 2021
+NFX,,"Newfield Exploration no longer trades; the ticker now belongs to another security, so no prices are used"
 NLOK,GEN,NortonLifeLock renamed Gen Digital in 2022
+PARA,,"Paramount Global no longer trades; the ticker now belongs to another security, so no prices are used"
+PCL,,"Plum Creek Timber no longer trades; the ticker now belongs to another security, so no prices are used"
 PEAK,DOC,Healthpeak changed ticker in 2024
 PKI,RVTY,PerkinElmer renamed Revvity in 2023
+POM,,"Pepco Holdings no longer trades; the ticker now belongs to another security, so no prices are used"
+Q,IQV,Quintiles IMS renamed IQVIA in 2017
 RE,EG,Everest Re renamed Everest Group in 2023
+SPLS,,"Staples no longer trades; the ticker now belongs to another security, so no prices are used"
+STI,,"SunTrust no longer trades; the ticker now belongs to another security, so no prices are used"
 SYMC,GEN,Symantec became NortonLifeLock in 2019 and Gen Digital in 2022
+TE,,"TECO Energy no longer trades; the ticker now belongs to another security, so no prices are used"
 TMK,GL,Torchmark renamed Globe Life in 2019
 UTX,RTX,United Technologies became Raytheon Technologies (RTX) in 2020
 WLTW,WTW,Willis Towers Watson changed ticker in 2022
 WYND,TNL,Wyndham Destinations renamed Travel + Leisure in 2021
-BK,BNY,Bank of New York Mellon changed ticker in 2026
-FI,FISV,Fiserv moved to Nasdaq as FISV in 2025
+MMC,MRSH,Marsh McLennan changed ticker
