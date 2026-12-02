@@ -41,3 +41,17 @@ def test_monthly_members_uses_latest_list_on_or_before_month_end():
     assert by_month[pd.Timestamp("2020-01-31")] == {"AAA", "BBB"}
     assert by_month[pd.Timestamp("2020-02-29")] == {"AAA", "CCC"}
     assert by_month[pd.Timestamp("2020-03-31")] == {"AAA", "CCC"}
+
+
+def test_price_ticker_translates_renamed_companies():
+    aliases = {"ANTM": "ELV", "BLL": "BALL"}
+    assert price_ticker("ANTM", aliases) == "ELV"
+    assert price_ticker("BLL-201801", aliases) == "BALL"
+    assert price_ticker("AAPL", aliases) == "AAPL"
+
+
+def test_monthly_members_applies_aliases_but_keeps_member_id():
+    changes = pd.DataFrame({"date": pd.to_datetime(["2020-01-10"]), "tickers": ["ANTM,AAA"]})
+    members = monthly_members(changes, "2020-01-31", "2020-01-31", {"ANTM": "ELV"})
+    row = members[members["member_id"] == "ANTM"].iloc[0]
+    assert row["ticker"] == "ELV"

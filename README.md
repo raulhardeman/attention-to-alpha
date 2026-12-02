@@ -36,7 +36,7 @@ The full set of rules, from how the signals are calculated to what happens when 
 
 Wikipedia page views measure public attention in general, not only attention from investors. A company can trend because of a scandal or a product launch. The project therefore talks about public attention, and checks the results against Google Trends as a second measure.
 
-Free price data misses many stocks that later disappeared through bankruptcy or a takeover. A backtest without them looks better than reality. The pipeline produces a coverage report that shows per year how many index members are missing, so this bias is visible instead of hidden.
+Free price data misses many stocks that later disappeared through bankruptcy or a takeover. A backtest without them looks better than reality. The pipeline produces a coverage report that shows per year how many index members are missing, so this bias is visible instead of hidden. Companies that only changed their ticker, such as Anthem becoming Elevance Health, are not lost. A translation table in `data/mapping/ticker_aliases.csv` links the old ticker to the new one.
 
 Ten years of monthly data is not much. A small effect is hard to separate from luck, so the results are corrected for the number of versions I tried. Every version goes into `logs/variants.csv`, including the ones that did not work.
 

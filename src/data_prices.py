@@ -39,7 +39,26 @@ def download_prices(tickers: list[str], start: str = "2013-01-01", batch_size: i
         frames.append(data.drop(columns=[t for t in empty if t in data.columns]))
         print(f"Batch {i // batch_size + 1}: {len(batch) - len(empty)} of {len(batch)} tickers with data")
 
+    # Batch downloads sometimes fail for a stock that does exist. All failures get
+    # one more try together, after a short pause, before they count as missing.
+    if failed:
+        print(f"Trying {len(failed)} failed tickers once more after a short pause")
+        time.sleep(15)
+        try:
+            retry = yf.download(failed, start=start, auto_adjust=True,
+                                progress=False, threads=False)["Close"]
+            if isinstance(retry, pd.Series):
+                retry = retry.to_frame(failed[0])
+            recovered = [t for t in failed if t in retry.columns and not retry[t].dropna().empty]
+            if recovered:
+                frames.append(retry[recovered])
+                print(f"Second try worked for {', '.join(recovered)}")
+            failed = [t for t in failed if t not in recovered]
+        except Exception as error:
+            print(f"Second try failed ({error}), keeping the first result")
+
     prices = pd.concat(frames, axis=1).sort_index()
+    prices = prices.loc[:, ~prices.columns.duplicated()]
     prices.index.name = "date"
     prices.to_csv(PRICES_FILE)
     pd.Series(sorted(failed), name="ticker").to_csv(FAILED_FILE, index=False)
